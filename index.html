@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#172554"><title>SK BRICKS ERP</title>
+<style>
+:root{--navy:#172554;--blue:#1d4ed8;--bg:#f3f6fb;--line:#dbe2ea;--text:#172033;--muted:#64748b;--green:#15803d;--red:#b91c1c}
+*{box-sizing:border-box}body{margin:0;font:15px system-ui,-apple-system,Segoe UI,sans-serif;background:var(--bg);color:var(--text)}
+header{background:var(--navy);color:white;padding:15px 18px;display:flex;justify-content:space-between;align-items:center;gap:10px;position:sticky;top:0;z-index:5}
+header strong{font-size:19px}header small{display:block;color:#cbd5e1}
+nav{display:flex;gap:6px;overflow:auto;background:white;padding:9px;border-bottom:1px solid var(--line);position:sticky;top:61px;z-index:4}
+nav button,.btn{border:0;border-radius:8px;padding:10px 13px;background:#e8eef9;color:#17315e;font-weight:600;white-space:nowrap;cursor:pointer}
+nav button.active,.btn.primary{background:var(--blue);color:white}.btn.danger{background:#fee2e2;color:#991b1b}.btn.good{background:#dcfce7;color:#166534}
+main{max-width:1200px;margin:auto;padding:16px}.page{display:none}.page.active{display:block}
+h2{margin:5px 0 15px}h3{margin:0 0 12px}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}
+.card{background:white;border:1px solid var(--line);border-radius:12px;padding:15px;margin-bottom:13px;box-shadow:0 1px 2px #0f172a08}
+.metric{font-size:26px;font-weight:750;margin-top:5px}.muted{color:var(--muted);font-size:13px}
+form .fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:10px}
+label{display:block;font-size:13px;font-weight:650;color:#475569;margin-bottom:4px}
+input,select,textarea{width:100%;padding:10px;border:1px solid #cbd5e1;border-radius:7px;background:white;font:inherit;min-width:0}
+textarea{min-height:70px}form button{margin-top:12px}
+table{width:100%;border-collapse:collapse;min-width:650px}th,td{padding:10px;border-bottom:1px solid var(--line);text-align:left;font-size:14px}th{background:#f8fafc}
+.tablewrap{overflow:auto}.actions{display:flex;gap:6px;flex-wrap:wrap}.pill{padding:3px 8px;border-radius:20px;background:#e0e7ff;color:#1e40af;font-size:12px}
+.notice{padding:10px;background:#fffbeb;border:1px solid #fde68a;border-radius:8px;color:#92400e;margin-bottom:12px}
+footer{text-align:center;color:var(--muted);padding:25px;font-size:12px}
+@media(max-width:600px){main{padding:10px}header{padding:12px}nav{top:57px}nav button{padding:9px;font-size:13px}.metric{font-size:23px}}
+@media print{header,nav,.no-print,footer{display:none!important}body{background:white}.page{display:none!important}#printarea{display:block!important}}
+</style></head>
+<body>
+<header><div><strong>SK BRICKS ERP</strong><small>Manufacturing · Sales · Inventory · Accounts</small></div><div id="today"></div></header>
+<nav id="nav">
+<button class="active" data-page="dashboard">Dashboard</button><button data-page="production">Production</button><button data-page="stock">Stock</button><button data-page="billing">Billing</button><button data-page="dispatch">Dispatch</button><button data-page="customers">Customers</button><button data-page="purchases">Purchases</button><button data-page="expenses">Expenses</button><button data-page="reports">Reports</button><button data-page="settings">Backup / Settings</button>
+</nav>
+<main>
+<section id="dashboard" class="page active">
+<h2>Business Dashboard</h2><div class="grid">
+<div class="card"><div class="muted">Total sales</div><div class="metric" id="mSales">₹0</div></div>
+<div class="card"><div class="muted">Production quantity</div><div class="metric" id="mProd">0</div></div>
+<div class="card"><div class="muted">Dispatch quantity</div><div class="metric" id="mDispatch">0</div></div>
+<div class="card"><div class="muted">Customer dues</div><div class="metric" id="mDue">₹0</div></div></div>
+<div class="card"><h3>Current stock</h3><div class="tablewrap"><table><thead><tr><th>Product</th><th>Available quantity</th><th>Unit</th></tr></thead><tbody id="dashStock"></tbody></table></div></div>
+<div class="card"><h3>Recent activity</h3><div id="recent" class="muted">No entries yet.</div></div>
+</section>
+
+<section id="production" class="page"><h2>Production Register</h2>
+<div class="notice">Record daily manufactured bricks. Production increases finished-goods stock.</div>
+<div class="card"><form id="productionForm"><div class="fields">
+<div><label>Date</label><input name="date" type="date" required></div>
+<div><label>Product</label><select name="product" class="products" required></select></div>
+<div><label>Quantity produced (pieces)</label><input name="qty" type="number" min="1" required></div>
+<div><label>Shift / batch</label><input name="batch" placeholder="Morning / Batch 01"></div>
+<div><label>Supervisor</label><input name="supervisor"></div>
+<div><label>Notes</label><input name="notes"></div></div><button class="btn primary">Save production</button></form></div>
+<div class="card"><h3>Production history</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Product</th><th>Qty</th><th>Batch</th><th>Supervisor</th><th></th></tr></thead><tbody id="productionRows"></tbody></table></div></div></section>
+
+<section id="stock" class="page"><h2>Stock Management</h2>
+<div class="card"><form id="stockForm"><div class="fields"><div><label>Product</label><select name="product" class="products"></select></div><div><label>Opening / adjustment quantity</label><input name="qty" type="number" required></div><div><label>Reason</label><input name="reason" placeholder="Opening stock / correction"></div></div><button class="btn primary">Add stock adjustment</button></form></div>
+<div class="card"><h3>Stock balance</h3><div class="tablewrap"><table><thead><tr><th>Product</th><th>Available</th><th>Unit</th></tr></thead><tbody id="stockRows"></tbody></table></div></div>
+</section>
+
+<section id="billing" class="page"><h2>Sales Billing</h2>
+<div class="card"><form id="billForm"><div class="fields">
+<div><label>Invoice date</label><input name="date" type="date" required></div><div><label>Customer</label><select name="customer" id="billCustomer"></select></div><div><label>Product</label><select name="product" class="products"></select></div>
+<div><label>Quantity</label><input name="qty" type="number" min="1" required></div><div><label>Rate per unit (₹)</label><input name="rate" type="number" min="0" step=".01" required></div>
+<div><label>GST (%)</label><input name="gst" type="number" min="0" max="100" value="0"></div><div><label>Paid amount (₹)</label><input name="paid" type="number" min="0" step=".01" value="0"></div><div><label>Payment mode</label><select name="mode"><option>Cash</option><option>UPI</option><option>Bank</option><option>Credit</option></select></div>
+<div><label>Vehicle number (optional)</label><input name="vehicle"></div><div><label>Notes</label><input name="notes"></div></div><button class="btn primary">Create invoice</button></form></div>
+<div class="card"><h3>Invoices</h3><div class="tablewrap"><table><thead><tr><th>Invoice</th><th>Date</th><th>Customer</th><th>Product</th><th>Qty</th><th>Total</th><th>Paid</th><th>Due</th><th></th></tr></thead><tbody id="billRows"></tbody></table></div></div></section>
+
+<section id="dispatch" class="page"><h2>Vehicle Dispatch Register</h2>
+<div class="notice">Dispatch is a transport record only. It does not reduce stock again; billing already deducts stock.</div>
+<div class="card"><form id="dispatchForm"><div class="fields">
+<div><label>Date</label><input name="date" type="date" required></div><div><label>Invoice (optional)</label><select name="invoice" id="dispatchInvoice"></select></div><div><label>Customer</label><input name="customer" required></div><div><label>Product</label><select name="product" class="products"></select></div>
+<div><label>Quantity</label><input name="qty" type="number" min="1" required></div><div><label>Vehicle number</label><input name="vehicle" required></div><div><label>Driver name</label><input name="driver" required></div><div><label>Driver phone</label><input name="phone"></div><div><label>Destination</label><input name="destination"></div></div><button class="btn primary">Save dispatch</button></form></div>
+<div class="card"><h3>Dispatch history</h3><div class="tablewrap"><table><thead><tr><th>Date</th><th>Invoice</th><th>Customer</th><th>Product</th><th>Qty</th><th>Vehicle</th><th>Driver</th><th>Phone</th><th>Destination</th><th></th></tr></thead><tbody id="dispatchRows"></tbody></table></div></div></section>
+
+<section id="customers" class="page"><h2>Customer Management</h2><div class="card"><form id="customerForm"><div class="fields"><div><label>Customer name</label><input name="name" required></div><div><label>Phone</label><input name="phone"></div><div><label>Address</label><input name="address"></div><div><label>GSTIN (optional)</label><input name="gstin"></div></div><button class="btn primary">Add customer</button></form></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Name</th><th>Phone</th><th>Address</th><th>GSTIN</th><th></th></tr></thead><tbody id="customerRows"></tbody></table></div></div></section>
+
+<section id="purchases" class="page"><h2>Purchases / Raw Materials</h2><div class="card"><form id="purchaseForm"><div class="fields"><div><label>Date</label><input name="date" type="date" required></div><div><label>Supplier</label><input name="supplier" required></div><div><label>Material</label><input name="material" placeholder="Fly ash / cement / sand" required></div><div><label>Quantity</label><input name="qty" type="number" min="0" step=".01" required></div><div><label>Unit</label><input name="unit" placeholder="Ton / bag / load"></div><div><label>Amount (₹)</label><input name="amount" type="number" min="0" step=".01" required></div><div><label>Paid (₹)</label><input name="paid" type="number" min="0" step=".01" value="0"></div></div><button class="btn primary">Save purchase</button></form></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Supplier</th><th>Material</th><th>Qty</th><th>Amount</th><th>Paid</th><th>Due</th><th></th></tr></thead><tbody id="purchaseRows"></tbody></table></div></div></section>
+
+<section id="expenses" class="page"><h2>Expense Register</h2><div class="card"><form id="expenseForm"><div class="fields"><div><label>Date</label><input name="date" type="date" required></div><div><label>Category</label><input name="category" placeholder="Salary / diesel / electricity" required></div><div><label>Description</label><input name="description"></div><div><label>Amount (₹)</label><input name="amount" type="number" min="0" step=".01" required></div><div><label>Payment mode</label><select name="mode"><option>Cash</option><option>UPI</option><option>Bank</option></select></div></div><button class="btn primary">Save expense</button></form></div><div class="card"><div class="tablewrap"><table><thead><tr><th>Date</th><th>Category</th><th>Description</th><th>Amount</th><th>Mode</th><th></th></tr></thead><tbody id="expenseRows"></tbody></table></div></div></section>
+
+<section id="reports" class="page"><h2>Reports</h2><div class="grid"><div class="card"><div class="muted">Sales total</div><div class="metric" id="rSales">₹0</div></div><div class="card"><div class="muted">Purchase total</div><div class="metric" id="rPurchase">₹0</div></div><div class="card"><div class="muted">Expenses total</div><div class="metric" id="rExpense">₹0</div></div><div class="card"><div class="muted">Estimated gross cash balance</div><div class="metric" id="rCash">₹0</div></div></div><div class="card"><button class="btn" onclick="exportCSV()">Export sales CSV</button> <button class="btn" onclick="window.print()">Print report</button></div></section>
+
+<section id="settings" class="page"><h2>Backup & Settings</h2><div class="card"><h3>Company profile</h3><form id="settingsForm"><div class="fields"><div><label>Business name</label><input name="business" value="SK BRICKS"></div><div><label>Phone</label><input name="phone"></div><div><label>Address</label><input name="address"></div><div><label>GSTIN</label><input name="gstin"></div></div><button class="btn primary">Save profile</button></form></div><div class="card"><h3>Data backup</h3><p class="muted">Export a JSON backup regularly. Data is stored in this browser on this device.</p><button class="btn good" onclick="backup()">Download backup</button> <label class="btn" style="display:inline-block">Restore backup<input type="file" accept="application/json" onchange="restore(event)" hidden></label></div><div class="card"><h3>Reset data</h3><p class="muted">This permanently clears ERP data from this browser.</p><button class="btn danger" onclick="resetData()">Reset all data</button></div><div class="notice">This is a local-first ERP. GitHub Pages hosts the application files, but does not automatically provide user login, shared multi-device database, cloud sync, GST filing, e-invoicing or statutory accounting. Do not store sensitive data on a shared device.</div></section>
+</main><footer>SK BRICKS ERP · Local browser edition · Back up your data regularly</footer>
+<script>
+const PRODUCTS=['6 inch Fly Ash Bricks','8 inch Fly Ash Bricks','M-Sand','P-Sand','White P-Sand','20mm Aggregate','30mm Aggregate','40mm Aggregate'];
+const KEY='skbricks_erp_v1';
+let db=load();
+function fresh(){return {stock:{},production:[],bills:[],dispatch:[],customers:[],purchases:[],expenses:[],profile:{business:'SK BRICKS'}}}
+function load(){try{return JSON.parse(localStorage.getItem(KEY))||fresh()}catch(e){return fresh()}}
+function save(){localStorage.setItem(KEY,JSON.stringify(db));render()}
+function id(prefix){return prefix+'-'+Date.now().toString().slice(-8)+'-'+Math.floor(Math.random()*90+10)}
+function money(n){return '₹'+Number(n||0).toLocaleString('en-IN',{maximumFractionDigits:2})}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function formObj(f){return Object.fromEntries(new FormData(f).entries())}
+function fillProducts(){document.querySelectorAll('.products').forEach(s=>s.innerHTML=PRODUCTS.map(p=>`<option>${p}</option>`).join(''))}
+function stockOf(p){return Number(db.stock[p]||0)}
+function changeStock(p,q){db.stock[p]=stockOf(p)+Number(q)}
+function del(arr,i){if(confirm('Delete this entry?')){arr.splice(i,1);save()}}
+function rows(id,html){document.getElementById(id).innerHTML=html||'<tr><td colspan="12" class="muted">No records yet</td></tr>'}
+document.getElementById('nav').addEventListener('click',e=>{let b=e.target.closest('button[data-page]');if(!b)return;document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.page').forEach(x=>x.classList.toggle('active',x.id===b.dataset.page));});
+document.querySelectorAll('form input[type=date]').forEach(x=>x.value=new Date().toISOString().slice(0,10));
+document.getElementById('today').textContent=new Date().toLocaleDateString('en-IN');
+document.getElementById('productionForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target);d.qty=+d.qty;db.production.unshift(d);changeStock(d.product,d.qty);e.target.reset();e.target.querySelector('[name=date]').value=new Date().toISOString().slice(0,10);save()};
+document.getElementById('stockForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target);changeStock(d.product,+d.qty);e.target.reset();save()};
+document.getElementById('billForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target),q=+d.qty,rate=+d.rate,gst=+d.gst||0,base=q*rate,total=base+base*gst/100,paid=+d.paid||0;if(q>stockOf(d.product)){alert('Insufficient stock. Available: '+stockOf(d.product));return}if(paid>total){alert('Paid amount cannot exceed invoice total');return}d.id=id('INV');d.qty=q;d.total=total;d.paid=paid;d.due=total-paid;db.bills.unshift(d);changeStock(d.product,-q);e.target.reset();e.target.querySelector('[name=date]').value=new Date().toISOString().slice(0,10);save();};
+document.getElementById('dispatchForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target);d.qty=+d.qty;db.dispatch.unshift(d);e.target.reset();e.target.querySelector('[name=date]').value=new Date().toISOString().slice(0,10);save()};
+document.getElementById('customerForm').onsubmit=e=>{e.preventDefault();db.customers.unshift(formObj(e.target));e.target.reset();save()};
+document.getElementById('purchaseForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target);d.amount=+d.amount;d.paid=+d.paid;db.purchases.unshift(d);e.target.reset();save()};
+document.getElementById('expenseForm').onsubmit=e=>{e.preventDefault();let d=formObj(e.target);d.amount=+d.amount;db.expenses.unshift(d);e.target.reset();save()};
+document.getElementById('settingsForm').onsubmit=e=>{e.preventDefault();db.profile=formObj(e.target);save();alert('Profile saved')};
+function render(){
+ let sales=db.bills.reduce((s,x)=>s+x.total,0),prod=db.production.reduce((s,x)=>s+x.qty,0),disp=db.dispatch.reduce((s,x)=>s+x.qty,0),due=db.bills.reduce((s,x)=>s+x.due,0);
+ document.getElementById('mSales').textContent=money(sales);document.getElementById('mProd').textContent=prod.toLocaleString('en-IN');document.getElementById('mDispatch').textContent=disp.toLocaleString('en-IN');document.getElementById('mDue').textContent=money(due);
+ let st=PRODUCTS.map(p=>`<tr><td>${esc(p)}</td><td>${stockOf(p).toLocaleString('en-IN')}</td><td>${p.includes('Bricks')?'Pieces':'Ton / load'}</td></tr>`).join('');rows('dashStock',st);rows('stockRows',st);
+ rows('productionRows',db.production.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.product)}</td><td>${x.qty}</td><td>${esc(x.batch)}</td><td>${esc(x.supervisor)}</td><td><button class="btn danger" onclick="del(db.production,${i})">Delete</button></td></tr>`).join(''));
+ rows('billRows',db.bills.map((x,i)=>`<tr><td>${esc(x.id)}</td><td>${esc(x.date)}</td><td>${esc(x.customer)}</td><td>${esc(x.product)}</td><td>${x.qty}</td><td>${money(x.total)}</td><td>${money(x.paid)}</td><td>${money(x.due)}</td><td><button class="btn" onclick="printInvoice(${i})">Print</button> <button class="btn danger" onclick="deleteBill(${i})">Delete</button></td></tr>`).join(''));
+ rows('dispatchRows',db.dispatch.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.invoice)}</td><td>${esc(x.customer)}</td><td>${esc(x.product)}</td><td>${x.qty}</td><td>${esc(x.vehicle)}</td><td>${esc(x.driver)}</td><td>${esc(x.phone)}</td><td>${esc(x.destination)}</td><td><button class="btn danger" onclick="del(db.dispatch,${i})">Delete</button></td></tr>`).join(''));
+ rows('customerRows',db.customers.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${esc(x.phone)}</td><td>${esc(x.address)}</td><td>${esc(x.gstin)}</td><td><button class="btn danger" onclick="del(db.customers,${i})">Delete</button></td></tr>`).join(''));
+ rows('purchaseRows',db.purchases.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.supplier)}</td><td>${esc(x.material)}</td><td>${x.qty} ${esc(x.unit)}</td><td>${money(x.amount)}</td><td>${money(x.paid)}</td><td>${money(x.amount-x.paid)}</td><td><button class="btn danger" onclick="del(db.purchases,${i})">Delete</button></td></tr>`).join(''));
+ rows('expenseRows',db.expenses.map((x,i)=>`<tr><td>${esc(x.date)}</td><td>${esc(x.category)}</td><td>${esc(x.description)}</td><td>${money(x.amount)}</td><td>${esc(x.mode)}</td><td><button class="btn danger" onclick="del(db.expenses,${i})">Delete</button></td></tr>`).join(''));
+ document.getElementById('billCustomer').innerHTML='<option value="">Walk-in customer</option>'+db.customers.map(x=>`<option>${esc(x.name)}</option>`).join('');
+ document.getElementById('dispatchInvoice').innerHTML='<option value="">Select invoice</option>'+db.bills.map(x=>`<option>${esc(x.id)}</option>`).join('');
+ document.getElementById('rSales').textContent=money(sales);document.getElementById('rPurchase').textContent=money(db.purchases.reduce((s,x)=>s+x.amount,0));document.getElementById('rExpense').textContent=money(db.expenses.reduce((s,x)=>s+x.amount,0));document.getElementById('rCash').textContent=money(db.bills.reduce((s,x)=>s+x.paid,0)-db.purchases.reduce((s,x)=>s+x.paid,0)-db.expenses.reduce((s,x)=>s+x.amount,0));
+ document.getElementById('recent').textContent=`${db.bills.length} invoices · ${db.production.length} production entries · ${db.dispatch.length} dispatch entries · ${db.customers.length} customers`;
+}
+function deleteBill(i){if(!confirm('Delete invoice and return its quantity to stock?'))return;let b=db.bills[i];changeStock(b.product,b.qty);db.bills.splice(i,1);save()}
+function printInvoice(i){let b=db.bills[i],p=db.profile||{};let w=window.open('','_blank');w.document.write(`<html><head><title>${b.id}</title><style>body{font:16px Arial;padding:30px}table{width:100%;border-collapse:collapse}td,th{border:1px solid #aaa;padding:10px;text-align:left}</style></head><body><h1>${esc(p.business||'SK BRICKS')}</h1><p>${esc(p.address||'')} ${esc(p.phone||'')}</p><h2>INVOICE ${esc(b.id)}</h2><p>Date: ${esc(b.date)}<br>Customer: ${esc(b.customer||'Walk-in')}</p><table><tr><th>Product</th><th>Qty</th><th>Rate</th><th>GST</th><th>Total</th></tr><tr><td>${esc(b.product)}</td><td>${b.qty}</td><td>${money(b.rate)}</td><td>${b.gst}%</td><td>${money(b.total)}</td></tr></table><h3>Paid: ${money(b.paid)} | Due: ${money(b.due)}</h3><p>Thank you for your business.</p><script>window.print()<\/script></body></html>`);w.document.close()}
+function backup(){let blob=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='SK_BRICKS_ERP_backup.json';a.click();URL.revokeObjectURL(a.href)}
+function restore(e){let f=e.target.files[0];if(!f)return;let r=new FileReader();r.onload=()=>{try{let x=JSON.parse(r.result);if(!x.stock||!x.bills)throw Error();db=x;save();alert('Backup restored')}catch(err){alert('Invalid backup file')}};r.readAsText(f)}
+function resetData(){if(confirm('Are you sure? This cannot be undone.')){db=fresh();save()}}
+function exportCSV(){let lines=[['Invoice','Date','Customer','Product','Quantity','Total','Paid','Due'],...db.bills.map(x=>[x.id,x.date,x.customer,x.product,x.qty,x.total,x.paid,x.due])];let csv=lines.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n'),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([csv],{type:'text/csv'}));a.download='SK_BRICKS_sales.csv';a.click();URL.revokeObjectURL(a.href)}
+fillProducts();render();
+</script></body></html>
